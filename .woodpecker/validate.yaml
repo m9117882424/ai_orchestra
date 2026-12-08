@@ -53,7 +53,7 @@ steps:
     image: docker:27-cli
     depends_on: [config]
     commands:
-      - apk add --no-cache -q python3
+      - apk add --no-cache -q python3 py3-yaml
       - docker compose config --quiet
       - python3 scripts/static_security_check.py
       - python3 scripts/codex_compose_synthetic_check.py

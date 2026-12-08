@@ -1,0 +1,79 @@
+# Проверки AI Orchestra для Woodpecker CI.
+# Повторяют часть .github/workflows/validate.yml, которой не нужен Docker daemon:
+# конфигурация, shell, dependency locks, Compose-границы безопасности, тесты.
+# Шаги со сборкой образов и smoke-тестами контейнеров требуют доступа к Docker
+# у агента Woodpecker и будут добавлены отдельным pipeline.
+
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: config
+    image: python:3.12-slim
+    commands:
+      - apt-get update -qq
+      - apt-get install -y -qq --no-install-recommends shellcheck nodejs >/dev/null
+      - python3 -m pip install -q 'pyyaml==6.0.3'
+      # Безопасная тестовая конфигурация; workspace общий для всех шагов.
+      - cp .env.example .env
+      - cp .env.providers.example .env.providers
+      - cp .env.repositories.example .env.repositories
+      - chmod 600 .env .env.providers .env.repositories
+      - cp config/opencode.gateway.json runtime/opencode.json
+      - cp config/model-router.shared.yaml runtime/model-router.yaml
+      - python3 -m json.tool config/opencode.gateway.json >/dev/null
+      - python3 -m json.tool runtime/opencode.json >/dev/null
+      - |
+        python3 - <<'PY'
+        from pathlib import Path
+        import yaml
+        for path in [Path('config/model-router.shared.yaml'), Path('config/model-router.separate.yaml')]:
+            data = yaml.safe_load(path.read_text(encoding='utf-8'))
+            assert isinstance(data, dict) and isinstance(data.get('model_list'), list) and data['model_list'], path
+        print('[OK] router YAML parsed')
+        PY
+      - python3 -m compileall -q control_plane/app control_plane/migrations control_plane/tests runner scripts notifications
+      - node --check control_plane/app/static/app.js
+      - for f in scripts/*.sh control_plane/app/repo_manager_git_wrapper.sh control_plane/app/workspace_volume_init.sh; do bash -n "$f"; done
+      - shellcheck scripts/*.sh control_plane/app/repo_manager_git_wrapper.sh control_plane/app/workspace_volume_init.sh
+
+  - name: dependency-locks
+    image: python:3.12-slim
+    depends_on: [config]
+    commands:
+      - python3 scripts/verify_dependency_locks.py
+      - python3 -m pip install -q --dry-run --require-hashes --requirement control_plane/requirements.lock
+      - python3 -m pip install -q --dry-run --require-hashes --requirement control_plane/requirements-dev.lock
+      - (cd poc/temporal && sha256sum --check dependency-lock.sha256)
+      - python3 -m pip install -q --dry-run --require-hashes --requirement poc/temporal/requirements.lock
+
+  - name: compose-security
+    # Нужен только Docker CLI с плагином compose: `docker compose config`
+    # разбирает файлы без обращения к daemon.
+    image: docker:27-cli
+    depends_on: [config]
+    commands:
+      - apk add --no-cache -q python3 py3-yaml
+      - docker compose config --quiet
+      - python3 scripts/static_security_check.py
+      - python3 scripts/codex_compose_synthetic_check.py
+
+  - name: tests
+    image: python:3.12-slim
+    depends_on: [config]
+    commands:
+      - apt-get update -qq
+      - apt-get install -y -qq --no-install-recommends git >/dev/null
+      - python3 -m pip install -q --require-hashes --requirement control_plane/requirements-dev.lock
+      # Codex-маршруты намеренно отказываются работать от root,
+      # поэтому тесты запускаются от непривилегированного пользователя.
+      - useradd --create-home --uid 10001 ci
+      - chown -R ci "$CI_WORKSPACE"
+      - su ci -c 'git config --global user.name ci && git config --global user.email ci@localhost'
+      - su ci -c 'python3 -m pytest -q -p no:cacheprovider control_plane/tests runner/tests'
+
+  - name: notifier-tests
+    image: python:3.12-slim
+    depends_on: [config]
+    commands:
+      - python3 -m unittest discover -v -s notifications/tests

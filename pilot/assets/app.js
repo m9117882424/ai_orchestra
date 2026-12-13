@@ -119,7 +119,7 @@ function render() {
  <nav class="nav">${Object.entries(v).map(([k,[ico,label]])=>`<button class="${page===k?'active':''}" data-page="${k}">${icon(ico)}${label}</button>`).join('')}</nav>
  <div class="sidebottom"><div class="profile"><div class="avatar">${esc(user.name[0].toUpperCase())}</div><div><b>${esc(user.name)}</b><small>${role(user.role)}</small></div></div>
  <button class="logout" data-logout aria-label="${t('Выйти','Sign out')}">${icon('logout')}<span>${t('Выйти','Sign out')}</span></button></div></aside>
- <main><div class="top split"><div class="row small"><i class="dot"></i>${t('Локальный пилот · без вызовов моделей','Local pilot · no model calls')}</div>${languages()}</div>
+ <main><div class="top split"><div class="row small"><i class="dot"></i>${t('Локальный пилот · проверка SHA','Local pilot · SHA verification')}</div>${languages()}</div>
  <div class="content"><div class="heading"><h1>${title}</h1><p>${desc}</p></div>${content}</div></main></div>`;
 }
 const options=(base)=>opt('',base)+opt('subscription',route('subscription'))+(state.policy.api_allowed?opt('api',route('api')):'');
@@ -247,6 +247,11 @@ function pairDialog(value){
  modal.showModal();
 }
 const eventName=kind=>({
+ ai_start:t('Запуск разбора','Analysis started'),ai_question:t('Вопрос исполнителя','Analyst question'),
+ ai_plan:t('План разбора','Analysis plan'),ai_result:t('Комментарий исполнителя','Analyst note'),
+ answer:t('Ответ','Answer'),plan_ok:t('План принят','Plan accepted'),plan_no:t('План отклонён','Plan declined'),
+ ai_stopped:t('Разбор остановлен','Analysis stopped'),ai_expired:t('Время истекло','Time expired'),
+ ai_error:t('Разбор прерван. Проверьте доступ, маршрут и доказательства.','Analysis interrupted. Check access, route and evidence.'),
  prompt:t('Уточнение','Question'),ask:t('Вопрос ревьюера','Reviewer question'),
  append:t('Условия','Instructions'),replace:t('Новые условия','Revised instructions'),
  approve:t('Согласовано','Accepted'),return:t('На доработке','Changes requested')
@@ -264,7 +269,10 @@ function chatView(){
 function conversation(){
  const c=thread, pending=['append','replace'].includes(c.kind);
  const prompt=c.ready?t('Что учесть при проверке?','What should the check cover?'):t('Доказательства не подтверждены. Что уточнить в задании?','Evidence is missing or mismatched. What should change in the task?');
- const ask=c.expired?t('Срок согласования истёк. Обновите задание.','The approval window expired. Revise the task.'):
+ const active=['answer','plan_ok','ai_start'].includes(c.kind);
+ const ask=active?t('Идёт разбор…','Analyzing…'):
+ c.kind==='ai_plan'&&!c.expired?(c.can_decide?t('Продолжить разбор по плану?','Continue with this plan?'):t('Ждём решения','Awaiting decision')+' · '+esc(c.approver)):
+ c.expired?t('Срок согласования истёк. Обновите задание.','The approval window expired. Revise the task.'):
  c.can_decide?t('Согласовать эту редакцию задания?','Accept this revision of the task?'):
  pending?t('Ждём решения','Awaiting decision')+' · '+esc(c.approver):
  c.kind==='approve'?t('Редакция согласована. Новые правки потребуют повторного решения.','Revision accepted. New edits need a new decision.'):
@@ -272,18 +280,24 @@ function conversation(){
  let prior='';
  const history=c.history.map(e=>{
   let body=e.kind==='prompt'?prompt:e.body||eventName(e.kind);
+  if(e.kind==='ai_start')body=e.body==='demo'?t('Демонстрация без вызова модели','Demo without a model call'):'Codex · ChatGPT';
   if(e.kind==='append'&&prior&&e.body.startsWith(prior+'\n'))body=e.body.slice(prior.length+1);
   if(e.kind==='append'||e.kind==='replace')prior=e.body;
   return `<div class="bubble ${e.actor===state.me.name?'mine':''}"><small><b>${esc(e.actor||'AI Orchestra')}</b> · ${eventName(e.kind)}${e.revision?' · v'+e.revision:''} · ${new Date(e.created*1000).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small><div>${esc(body)}</div></div>`;
  }).join('');
  const form=c.can_edit||c.can_ask?`<form id="reply" class="stack" data-task="${c.task}" data-seq="${c.seq}">
- <textarea name="text" rows="2" required maxlength="1200" aria-label="${t('Сообщение','Message')}" placeholder="${c.can_edit?t('Что добавить к заданию?','What should change?'):t('Задайте вопрос автору…','Ask the author…')}"></textarea>
+ <textarea name="text" rows="2" required maxlength="1200" aria-label="${t('Сообщение','Message')}" placeholder="${c.can_answer?t('Ответьте исполнителю…','Answer the analyst…'):c.can_edit?t('Что добавить к заданию?','What should change?'):t('Задайте вопрос автору…','Ask the author…')}"></textarea>
  <div class="split flex">${c.can_edit&&c.brief?checked('replace',t('Заменить условия','Replace instructions'),false):`<small>${t('До 1200 знаков','Up to 1,200 characters')}</small>`}${btn(t('Отправить','Send')+icon('arrow'))}</div></form>`:'';
  return `<div class="split flex"><h2>${t('Задание','Task')} #${c.task.slice(0,8)}</h2>${tag('v'+c.revision+' · '+(c.ready?'READY FOR HUMAN REVIEW':'BLOCKED'),c.ready?'ok':'bad')}</div>
  <div class="split flex"><code>${esc(c.sha)}</code><button class="link" data-see="${c.task}">${t('К отчёту','View report')}</button></div>
  ${c.brief?`<details><summary>${t('Текущие условия','Current instructions')} · v${c.revision}</summary><div class="brief">${esc(c.brief)}</div></details>`:''}
+ ${c.mode?`<div class="split flex">${tag((c.mode==='demo'?t('Демо','Demo'):'Codex')+' · '+t('шаг','turn')+' '+Math.min(3,c.turns+(active?1:0))+' / 3','purple')}
+ ${c.can_edit?`<button class="link" data-vote="stop">${t('Остановить разбор','Stop analysis')}</button>`:''}</div>`:''}
  <div class="chat-log" role="log">${history}${ask?`<div class="bubble"><small><b>AI Orchestra</b></small><div>${ask}</div></div>`:''}</div>
- ${c.can_decide?`<div class="actions"><button class="primary" data-vote="approve">${icon('check')}${t('Согласовать','Accept')}</button><button data-vote="return">${t('На доработку','Request changes')}</button></div>`:''}
+ ${c.can_decide?`<div class="actions"><button class="primary" data-vote="approve">${icon('check')}${c.kind==='ai_plan'?t('Принять план','Accept plan'):t('Согласовать','Accept')}</button><button data-vote="return">${t('На доработку','Request changes')}</button></div>`:''}
+ ${c.can_start?`<div class="actions"><button class="primary" data-execute="demo">${t('Начать деморазбор','Start demo analysis')}${icon('arrow')}</button>
+ ${c.codex_allowed?`<button data-execute="codex">${t('Запустить Codex','Start Codex')}</button>`:''}</div>`:''}
+ ${c.mode==='codex'?`<small>${t('Ответы на вопросы передаются Codex. Не вводите секреты.','Your replies go to Codex. Never include secrets.')}</small>`:''}
  ${form}<small>${t('Решение относится к тексту задания. SHA, отчёт и выпуск не меняются.','Decisions apply to instructions only. The SHA, report and release stay unchanged.')}</small>`;
 }
 function scrollChat(){
@@ -309,14 +323,14 @@ setInterval(async()=>{
  polling=true;
  try{
   const latest=await api('dialogue/'+old.task);
-  if(page==='talk'&&thread===old&&state&&(latest.seq!==old.seq||latest.expired!==old.expired)){
+  if(page==='talk'&&thread===old&&state&&(latest.seq!==old.seq||latest.expired!==old.expired||latest.can_start!==old.can_start)){
    const draft=$('#reply textarea')?.value;
    if(draft){notify(errorText('stale'));return}
    thread=latest;$('.conversation').innerHTML=conversation();scrollChat();
   }
  }catch(e){if(page==='talk'&&state&&thread===old){thread=null;render();error(e)}}
  finally{polling=false}
-},4000);
+},1500);
 
 function editMember(i) {
  const u=state.members[i], choices=['employee','lead','reviewer'];
@@ -378,7 +392,7 @@ document.addEventListener('submit',async e=>{
   }else if(f.id==='pair'){
    await api('telegram/confirm',data);modal.close();await refresh();return;
   }else if(f.id==='reply'){
-   const action=thread.can_ask?'ask':data.replace?'replace':'append';
+   const action=thread.can_ask?'ask':data.replace?'replace':thread.can_answer?'answer':'append';
    await api('dialogue',{task:f.dataset.task,seq:Number(f.dataset.seq),action,text:data.text});
    await openChat(f.dataset.task);return;
   }else if(f.id==='check'){
@@ -428,6 +442,11 @@ document.addEventListener('click',async e=>{
   if('stopbot' in d){
    if(confirm(t('Отключить бота и отвязать все чаты компании?','Disconnect bot and unlink every chat in this company?'))){await api('telegram/disconnect',{});await refresh()}
    return;
+  }
+  if(d.execute){
+   if(d.execute==='codex'&&!confirm(t('Отправить в Codex синтетический отчёт, условия и последующие ответы? До трёх обращений по подписке. Без перехода на API.','Send the synthetic report, instructions and subsequent answers to Codex? Up to three subscription turns with no API fallback.')))return;
+   const c=thread;
+   await api('executor',{task:c.task,seq:c.seq,mode:d.execute,lang});await openChat(c.task);return
   }
   if(d.vote){await vote(d.vote);return}
   if(d.see){page='history';await openReport(d.see);return}

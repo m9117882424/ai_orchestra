@@ -85,7 +85,21 @@ def card(view, lang):
     if view["brief"]:
         lines.append(t("Условия проверки", "Check instructions") + "\n" + view["brief"])
     keys = []
-    if state == "prompt":
+    if state in ("ai_question", "ai_plan", "ai_result"):
+        header = {"ai_question": t("Вопрос исполнителя", "Analyst question"),
+                  "ai_plan": t("План разбора", "Analysis plan"),
+                  "ai_result": t("Комментарий исполнителя", "Analyst note")}[state]
+        lines.append(header + " · " + view["source"] + "\n" + view["ai_text"])
+    if state == "ai_question":
+        lines.append(t("Ожидаем ответ автора.", "Waiting for the author."))
+    elif state == "ai_result":
+        lines.append(t("Вердикт остаётся в отчёте.", "Refer to the report for the verdict."))
+    elif state in ("ai_stopped", "ai_expired", "ai_error", "plan_no"):
+        lines.append(t("Разбор остановлен. Проверьте условия перед новым запуском.",
+                       "Analysis stopped. Review the instructions before a new run."))
+    elif state in ("ai_start", "answer", "plan_ok"):
+        lines.append(t("Идёт разбор.", "Analysis in progress."))
+    elif state == "prompt":
         lines.append(t("Что учесть при проверке?", "What should the check cover?") if view["ready"]
                      else t("Доказательства не подтверждены. Что уточнить в задании?",
                             "Evidence is missing or mismatched. What should change in the task?"))
@@ -94,21 +108,34 @@ def card(view, lang):
     elif state == "approve":
         lines.append(t("Редакция согласована. Проверка SHA не изменилась.",
                        "Revision accepted. The SHA verdict is unchanged."))
+        if view["can_start"]:
+            keys = [[{"text": t("Начать деморазбор", "Start demo analysis"),
+                      "callback_data": f"demo:{seq}"}]]
     elif state == "return":
         lines.append(t("Нужны правки. Что изменить?", "Changes requested. What should change?"))
     elif view["expired"]:
         lines.append(t("Согласование истекло. Обновите задание.", "Expired. Revise the task."))
     elif view["can_decide"]:
-        lines.append(t("Согласовать только эту редакцию задания? Выпуск не выполняется.",
+        lines.append(t("Продолжить разбор по плану?", "Continue with this plan?") if state == "ai_plan"
+                     else t("Согласовать только эту редакцию задания? Выпуск не выполняется.",
                        "Accept this task revision only? No release will run."))
         keys = [[{"text": t("Согласовать", "Accept"), "callback_data": f"approve:{seq}"},
                  {"text": t("На доработку", "Return"), "callback_data": f"return:{seq}"}]]
     else:
         lines.append(t("Ждём решения", "Awaiting decision") + " · " + view["approver"])
-    lines.append(t("Ответьте на сообщение, чтобы дополнить задание. /set и текст заменят его.",
+    if view["mode"] == "codex":
+        lines.append(t("Ответы передаются Codex. Не вводите секреты.",
+                       "Your replies go to Codex. Do not include secrets."))
+    if view["mode"] and view["can_edit"]:
+        keys.append([{"text": t("Остановить разбор", "Stop analysis"), "callback_data": f"stop:{seq}"}])
+    lines.append(t("Ответьте на вопрос, чтобы продолжить. /set и новые условия остановят разбор.",
+                   "Reply to continue. Use /set with new instructions to stop this analysis.")
+                 if view["can_answer"] else t("Ответьте на сообщение, чтобы дополнить задание. /set и текст заменят его.",
                    "Reply to add instructions. Use /set followed by text to replace them.")
                  if view["can_edit"] else
                  t("Ответьте на сообщение, чтобы задать вопрос автору.", "Reply to ask the author."))
+    if len("\n\n".join(lines).encode("utf-16-le")) > 8100:
+        lines[2] = t("Полные условия доступны в кабинете.", "See the workspace for the full instructions.")
     return "\n\n".join(lines), keys
 
 
@@ -211,8 +238,15 @@ def receive(db, channel, chat, msg, callback):
                   "Reply to a specific task card or open /tasks.")
     if callback:
         action, value = callback["data"].split(":")
-        require(action in ("approve", "return") and value == str(seq))
+        require(action in ("approve", "return", "stop", "demo") and value == str(seq))
+        if action == "demo":
+            view = dialogue.thread(db, user, task)
+            require(view["seq"] == seq)
+            dialogue.begin(db, user, view, "demo", lang)
+            return
         text = ""
+    elif not text.startswith("/") and dialogue.thread(db, user, task)["can_answer"]:
+        action = "answer"
     elif text.casefold() in ("да", "нет", "yes", "no", "согласовать", "approve", "reject", "на доработку"):
         return tr(lang, "Для решения используйте кнопки в актуальной карточке /tasks.",
                   "Use the buttons on the current card in /tasks to decide.")

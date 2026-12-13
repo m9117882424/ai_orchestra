@@ -15,6 +15,7 @@ from uuid import UUID
 from demo.check import DATA, MANIFEST_SHA256, read_verified
 from .console import Console, SESSION_TIME
 from .telegram import Telegram
+from .executor import Executor
 
 ASSETS = Path(__file__).parent / "assets"
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
@@ -23,9 +24,10 @@ MAX_BODY = 8192
 
 
 class LocalServer(ThreadingHTTPServer):
-    def __init__(self, db, port=0):
+    def __init__(self, db, port=0, codex_for=None):
         self.console = Console(db)
         self.telegram = Telegram(self.console)
+        self.executor = Executor(self.console, codex_for)
         self.logins = deque()
         self.lock = threading.Lock()
         super().__init__(("127.0.0.1", port), Handler)
@@ -33,8 +35,13 @@ class LocalServer(ThreadingHTTPServer):
         self.origin = f"http://{self.host}"
         self.cookie_name = f"orchestra_{self.server_port}"
 
+    def serve_forever(self, poll_interval=0.5):
+        self.executor.launch()
+        super().serve_forever(poll_interval)
+
     def server_close(self):
         self.telegram.close()
+        self.executor.close()
         super().server_close()
 
     def permit_attempt(self):
@@ -140,7 +147,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, result)
         if self.path.startswith("/api/dialogue/"):
             task = str(UUID(self.path.removeprefix("/api/dialogue/")))
-            return self.respond(200, self.server.console.conversation(token, task))
+            return self.respond(200, self.server.executor.conversation(token, task))
         if self.path.startswith("/api/reports/"):
             tail = self.path.removeprefix("/api/reports/")
             task_id = str(UUID(tail.removesuffix(".md")))
@@ -165,7 +172,8 @@ class Handler(BaseHTTPRequestHandler):
             cb.logout(token)
             return self.respond(200, {}, session="")
         tg = self.server.telegram
-        routes = {"/api/dialogue": cb.respond, "/api/telegram/connect": tg.connect,
+        routes = {"/api/executor": self.server.executor.start,
+                  "/api/dialogue": cb.respond, "/api/telegram/connect": tg.connect,
                   "/api/telegram/disconnect": tg.disconnect, "/api/telegram/code": tg.code,
                   "/api/telegram/confirm": tg.confirm, "/api/telegram/unlink": tg.unlink,
                   "/api/people": cb.manage, "/api/teams": cb.department, "/api/limits": cb.limits,
@@ -185,13 +193,19 @@ def main():
     parser.add_argument("--new-company", action="store_true",
                         help="Issue one additional local company setup code")
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--codex-for", nargs=2, metavar=("COMPANY", "LOGIN"),
+                        help="Offer this operator account a read-only ChatGPT Codex review on POSIX")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("Use a port between 1024 and 65535")
     os.umask(0o077)
     folder = Path.home() / ".ai-orchestra-pilot"
     folder.mkdir(mode=0o700, exist_ok=True)
-    with LocalServer(folder / "workspace.sqlite3", args.port) as server:
+    try:
+        local = LocalServer(folder / "workspace.sqlite3", args.port, args.codex_for)
+    except ValueError as exc:
+        parser.error(str(exc))
+    with local as server:
         startup = server.origin + "/"
         code = server.console.setup_code(args.new_company)
         if code:

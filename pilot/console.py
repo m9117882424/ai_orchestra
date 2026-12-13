@@ -184,6 +184,7 @@ class Console(Teams):
                     db.execute("UPDATE members SET active=0 WHERE token_hash=?", (member,))
                 else:
                     raise ValueError("action")
+                dialogue.revoke_runs(db, org, name)
                 db.execute("DELETE FROM tg_links WHERE member=?", (member,))
                 db.execute("DELETE FROM sessions WHERE member=?", (member,))
                 db.execute("DELETE FROM codes WHERE member=?", (member,))

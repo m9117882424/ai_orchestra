@@ -10,7 +10,7 @@
 4. Without an assigned reviewer, the author confirms their own revision. With an assigned reviewer, only that reviewer can approve, return or ask for clarification. An edit invalidates the previous approval. A question requires an answer from the author. Decisions expire 24 hours after a revision is proposed.
 5. Inspect the report. Example 2 stays **BLOCKED** after any decision. Check a new SHA separately.
 
-The task retains the instructions. The workspace displays its latest 40 events. Orchestra asks a question based on the check result and requests a decision on the text. No model runs here. Edits stay outside the execution worker. They cannot change evidence or authorize spending, Git writes, merges or releases.
+The task retains the instructions. The workspace displays its latest 40 events. Orchestra asks a question based on the check result and requests a decision on the text. After approval the author can [start an analysis](executor.en.md) and select a mode. Demo mode runs without a model. Accepting text cannot change evidence or authorize spending, Git writes, merges or releases.
 
 ## Optional connection
 
@@ -23,7 +23,7 @@ The workspace runs locally with the bot off. Use a dedicated test bot for one co
 
 | Action | In the private chat |
 | --- | --- |
-| Add instructions | Reply to the latest card with text. When multiple tasks exist, use Reply on the specific card. |
+| Add instructions | Reply to the latest card with text. While the analyst awaits an answer, this continues analysis without changing the brief. When multiple tasks exist, use Reply on the specific card. |
 | Rewrite instructions | Reply with `/set Compare the SHA and verify digests`. Total length is limited to 1,200 characters. |
 | Ask for clarification | The assigned reviewer replies to the card with text. The author receives the question. |
 | Accept or return | Use Accept or Return on the latest card. A plain “yes” or “no” cannot record a decision. |

@@ -2,7 +2,7 @@
 
 [Русский](workspace.ru.md) · **English** · [Home](../../README.en.md)
 
-Create a company, check a SHA, manage permissions and download a report. Use synthetic identities and unique test passwords. The workspace runs on one computer. Model calls and billing are disabled. [Task conversations](telegram.en.md) work locally. The owner can optionally connect a Telegram bot.
+Create a company, check a SHA, manage permissions and download a report. Use synthetic identities and unique test passwords. The workspace runs on one computer. Models are disabled by default. [Interactive analysis](executor.en.md) supports a demo and an opt-in subscription mode. There is no API billing. [Task conversations](telegram.en.md) work locally. The owner can optionally connect a Telegram bot.
 
 ## Start
 

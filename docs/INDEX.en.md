@@ -13,6 +13,7 @@ Only the first section is needed for the local example. Update both languages to
 | [Первый отчёт за пять минут](pilot/quickstart.ru.md) | [Your first report in five minutes](pilot/quickstart.en.md) |
 | [Локальный кабинет компании](pilot/workspace.ru.md) | [Local company workspace](pilot/workspace.en.md) |
 | [Диалоги по заданиям и Telegram](pilot/telegram.ru.md) | [Task conversations and Telegram](pilot/telegram.en.md) |
+| [Разбор задания с исполнителем](pilot/executor.ru.md) | [Interactive task analysis](pilot/executor.en.md) |
 | [Компания, роли и подключения](pilot/team.ru.md) | [Company roles and connections](pilot/team.en.md) |
 | [Устройство и эксплуатация локальной проверки](pilot/guide.ru.md) | [Local verifier architecture and operations](pilot/guide.en.md) |
 | [Инвентаризация · 13 декабря 2026](pilot/inventory.ru.md) | [Inventory · 13 December 2026](pilot/inventory.en.md) |

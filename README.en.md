@@ -14,7 +14,9 @@ You need the extracted example and Python 3.12. The demo runs offline without ke
 
 **[Start the local workspace](docs/pilot/workspace.en.md)** · Run `python3 -m pilot.web`. On Windows use `py -3.12 -m pilot.web`. The local database keeps companies, memberships, history and simulated budgets.
 
-[Discuss tasks and connect Telegram](docs/pilot/telegram.en.md) · Select Discuss task after a check. Edits and decisions are recorded separately from the report. The company owner can connect a dedicated bot under Chats. Only this optional mode requires internet access and a token.
+[Discuss tasks and connect Telegram](docs/pilot/telegram.en.md) · Select Discuss task after a check. Edits and decisions are recorded separately from the report. The company owner can connect a dedicated bot under Chats. Telegram requires internet access and a bot token.
+
+[Start interactive analysis](docs/pilot/executor.en.md) · Accept the instructions and choose Start demo analysis. The analyst asks a question, waits for your answer and proposes a plan. The demo works offline. Optional Codex access through a ChatGPT subscription is disabled by default.
 
 [Try five roles and route selection](docs/pilot/team.en.md) in a temporary database. A company can simulate using both a ChatGPT subscription through Codex and the OpenAI API. Task and stage choices incur no charges.
 

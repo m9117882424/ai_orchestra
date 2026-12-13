@@ -1,5 +1,7 @@
 # G1 Production Acceptance Record — 2026-09-07
 
+> **Архив / Archive** · Историческая запись. Для актуальных инструкций см. [реестр](INDEX.ru.md). Historical record. See the [current index](INDEX.en.md).
+
 ## Decision
 
 G1 Durable Core is accepted for the current AI Orchestra pilot scope. The decision

@@ -1,5 +1,7 @@
 # AI Orchestra — Independent Design Review 2026-09-04
 
+> **Архив / Archive** · Историческая запись. Для актуальных инструкций см. [реестр](INDEX.ru.md). Historical record. See the [current index](INDEX.en.md).
+
 ## Status
 
 This document consolidates three independent hostile reviews of AI Orchestra:

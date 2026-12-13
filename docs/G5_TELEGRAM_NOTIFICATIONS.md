@@ -1,5 +1,7 @@
 # G5 — Telegram-уведомления AI Orchestra
 
+**Русский** · [English](G5_TELEGRAM_NOTIFICATIONS.en.md) · [Реестр](INDEX.ru.md)
+
 Issue: [#54](https://github.com/m9117882424/ai_orchestra/issues/54). Control Plane task: `71e3071e-c343-4f53-93cc-94bd97aad8ed`.
 
 ## Назначение и границы

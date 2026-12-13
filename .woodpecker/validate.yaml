@@ -5,7 +5,11 @@
 # у агента Woodpecker и будут добавлены отдельным pipeline.
 
 when:
-  - event: [push, pull_request, manual]
+  - event: [pull_request, manual]
+  - event: push
+    # This pilot is checked on the PR event, once per revision.
+    branch:
+      exclude: [pilot/release-evidence-v1]
 
 steps:
   - name: config
@@ -32,8 +36,12 @@ steps:
             assert isinstance(data, dict) and isinstance(data.get('model_list'), list) and data['model_list'], path
         print('[OK] router YAML parsed')
         PY
+      - python3 -m scripts.check_pilot_docs
+      - python3 -m unittest discover -s demo/tests
+      - python3 -m unittest discover -s pilot/tests
       - python3 -m compileall -q control_plane/app control_plane/migrations control_plane/tests runner scripts notifications
       - node --check control_plane/app/static/app.js
+      - node --check pilot/assets/app.js
       - for f in scripts/*.sh control_plane/app/repo_manager_git_wrapper.sh control_plane/app/workspace_volume_init.sh; do bash -n "$f"; done
       - shellcheck scripts/*.sh control_plane/app/repo_manager_git_wrapper.sh control_plane/app/workspace_volume_init.sh
 

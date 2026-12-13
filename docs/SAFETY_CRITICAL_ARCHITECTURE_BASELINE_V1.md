@@ -1,5 +1,7 @@
 # AI Orchestra — Safety-Critical Architecture Baseline v1
 
+[Русский](SAFETY_CRITICAL_ARCHITECTURE_BASELINE_V1.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Purpose
 
 This baseline defines the target architecture for a virtual engineering department capable of supporting high-value and eventually safety-critical development under controlled, project-specific assurance processes.

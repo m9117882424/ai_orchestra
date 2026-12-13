@@ -66,7 +66,13 @@ schema-check:
 dependency-check:
 	python3 scripts/verify_dependency_locks.py
 
-validate: dependency-check
+.PHONY: pilot-check
+pilot-check:
+	python3 -m scripts.check_pilot_docs
+	python3 -m unittest discover -s demo/tests
+	python3 -m unittest discover -s pilot/tests
+
+validate: dependency-check pilot-check
 	python3 -m json.tool config/opencode.gateway.json >/dev/null
 	python3 -m compileall -q control_plane/app control_plane/migrations control_plane/tests runner scripts/model_router_smoke.py scripts/static_security_check.py scripts/verify_dependency_locks.py scripts/workspace_restore_verifier.py
 	docker compose config --quiet

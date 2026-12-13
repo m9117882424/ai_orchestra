@@ -1,5 +1,7 @@
 # G3.1 — Disposable Runner Boundary
 
+**Русский** · [English](G3_DISPOSABLE_RUNNER_BOUNDARY.en.md) · [Реестр](INDEX.ru.md)
+
 Статус: implementation slice для G3. Не является разрешением на production rollout или high-assurance use.
 
 ## Цель

@@ -1,5 +1,7 @@
 # G3 Production Acceptance — 2026-09-17
 
+> **Архив / Archive** · Историческая запись. Для актуальных инструкций см. [реестр](INDEX.ru.md). Historical record. See the [current index](INDEX.en.md).
+
 ## Accepted scope
 
 G3 is production-accepted on main `8cea45110438636e266edc97ee87fd1babb0aa08` with Control Plane schema `20260916_0009`.

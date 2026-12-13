@@ -1,5 +1,7 @@
 # G3.2 — Durable Runner Jobs
 
+**Русский** · [English](G3_DURABLE_RUNNER_JOBS.en.md) · [Реестр](INDEX.ru.md)
+
 Статус: **production accepted 2026-09-16**.
 
 ## Цель

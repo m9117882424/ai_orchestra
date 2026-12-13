@@ -1,5 +1,7 @@
 # AI Orchestra — High-Assurance Gap Audit
 
+> **Архив / Archive** · Историческая запись. Для актуальных инструкций см. [реестр](INDEX.ru.md). Historical record. See the [current index](INDEX.en.md).
+
 Дата: 2026-09-04
 
 Цель: зафиксировать текущие gaps до перехода от Lab/MVP к платформе, которой можно доверять работу с high-value commercial repositories.

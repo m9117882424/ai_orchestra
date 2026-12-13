@@ -1,5 +1,7 @@
 # Codex subscription lane — runbook
 
+[Русский](CODEX_SUBSCRIPTION_LANE.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 The operator CLI and the cabinet use separate execution records. The subscription backend is present in the deployed Control Plane. Permanent worker activation is tracked under issue #49. The workplace pilot verified the three read-only roles, a durable result and recovery before inference on its candidate branch. Use the [version and environment matrix](PROJECT_STATUS.md) to distinguish those results from the deployed runtime.
 
 ## Issue 49 container staging profile (opt in)

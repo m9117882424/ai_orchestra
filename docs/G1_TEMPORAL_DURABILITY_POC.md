@@ -1,5 +1,7 @@
 # G1 Temporal durable-workflow PoC
 
+[Русский](G1_TEMPORAL_DURABILITY_POC.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Status
 
 This is an **isolated G1 proof of concept**, not a production deployment and not a replacement for Execution V1.

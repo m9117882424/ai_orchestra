@@ -1,5 +1,7 @@
 # G1 Backup / Disaster Recovery Runbook
 
+[Русский](G1_BACKUP_DR_RUNBOOK.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Scope
 
 This runbook covers the G1 Durable Core backup/DR baseline for AI Orchestra. It is repository and storage-provider agnostic.

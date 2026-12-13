@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "required": {
+    "unit-tests": "92968ba71da2c609f8b57eb60d65fdb768682585fb8922f9a35648ad36c631b4",
+    "review": "e8c852373b5e50a9bb35c884bdc59664ca10d6a40cfa68b8496f14d13cf2af12"
+  },
+  "examples": [
+    {
+      "sha": "36628187db7b8ba524d17a33c88de54f559f62f2",
+      "report": "ready",
+      "status": "READY FOR HUMAN REVIEW",
+      "exit_code": 0
+    },
+    {
+      "sha": "e3a76018d4df4e751d07af46d66fd0e9d243767a",
+      "report": "blocked",
+      "status": "BLOCKED",
+      "exit_code": 1
+    }
+  ],
+  "team_examples": [
+    [],
+    [
+      "--route",
+      "api"
+    ],
+    [
+      "--qa",
+      "api"
+    ]
+  ]
+}

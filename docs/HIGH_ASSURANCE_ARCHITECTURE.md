@@ -1,5 +1,7 @@
 # AI Orchestra — High-Assurance Architecture
 
+**Русский** · [English](HIGH_ASSURANCE_ARCHITECTURE.en.md) · [Реестр](INDEX.ru.md)
+
 Статус: обязательная архитектурная политика для разработки Execution Platform V2.
 
 ## 1. Цель надежности

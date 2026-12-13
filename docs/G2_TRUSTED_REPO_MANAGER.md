@@ -1,5 +1,7 @@
 # G2.2 Trusted Repo Manager
 
+**Русский** · [English](G2_TRUSTED_REPO_MANAGER.en.md) · [Реестр](INDEX.ru.md)
+
 ## Назначение
 
 Trusted Repo Manager — единственный компонент AI Orchestra, которому разрешены

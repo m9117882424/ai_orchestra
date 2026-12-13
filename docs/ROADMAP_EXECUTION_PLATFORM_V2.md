@@ -1,5 +1,7 @@
 # AI Orchestra — Execution Platform V2.1 Roadmap
 
+**Русский** · [English](ROADMAP_EXECUTION_PLATFORM_V2.en.md) · [Реестр](INDEX.ru.md)
+
 Текущие версии, подтверждённые выкладки и открытые работы ведутся в [сводке состояния](PROJECT_STATUS.md). Статусы у G1–G4 ниже фиксируют приёмку соответствующих вех.
 
 ## Цель

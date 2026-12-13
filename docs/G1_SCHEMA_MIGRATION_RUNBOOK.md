@@ -1,5 +1,7 @@
 # Control Plane Schema Migration Runbook
 
+[Русский](G1_SCHEMA_MIGRATION_RUNBOOK.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Purpose
 
 Use this runbook to upgrade Control Plane PostgreSQL through the reviewed Alembic chain. Verify the intended head against the exact application image before deployment. [Current deployment and schema](PROJECT_STATUS.md#подтверждённые-версии)

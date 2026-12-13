@@ -1,5 +1,7 @@
 # G2.3 Durable Task Workspaces
 
+**Русский** · [English](G2_TASK_WORKSPACES.en.md) · [Реестр](INDEX.ru.md)
+
 ## Статус и назначение
 
 G2.3 принят как часть G2 и закрепляет правило **один запуск, одна привязка к коммиту и один изолированный Git-каталог**. История приёмки G2 приведена в [roadmap](ROADMAP_EXECUTION_PLATFORM_V2.md#g2--repository--workspace-platform).

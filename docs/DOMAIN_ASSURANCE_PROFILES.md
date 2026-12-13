@@ -1,5 +1,7 @@
 # AI Orchestra — Domain Assurance Profiles
 
+[Русский](DOMAIN_ASSURANCE_PROFILES.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Purpose
 
 AI Orchestra core is a **high-reliability general software engineering platform**. Aviation, nuclear, space, medical and similar standards are not global requirements for every project; they are optional assurance profiles activated only when the project, customer, regulator or risk classification requires them.

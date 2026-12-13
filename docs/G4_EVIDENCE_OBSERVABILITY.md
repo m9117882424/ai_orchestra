@@ -1,5 +1,7 @@
 # G4 — Evidence, Result Package & Observability
 
+[Русский](G4_EVIDENCE_OBSERVABILITY.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 G4.3 was deployed on 2026-09-23 at merge `b5f6179` with schema `20260917_0011`. G4.1–G4.3 engineering, CI and production smoke gates passed. A fresh paid OpenCode end-to-end QA run was outside that acceptance. The capability guard retained its deny defaults for Git write, merge, deployment, secrets and external writes. See [project status](PROJECT_STATUS.md) for the deployed version and later Codex pilot.
 
 ## Objective

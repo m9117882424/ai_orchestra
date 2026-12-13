@@ -1,5 +1,7 @@
 # Repo Manager: SSH deploy key (GitHub, read-only)
 
+**Русский** · [English](REPO_MANAGER_SSH_DEPLOY_KEY.en.md) · [Реестр](INDEX.ru.md)
+
 ## Транспорт
 
 Registry по-прежнему хранит канонический HTTPS remote без credential.

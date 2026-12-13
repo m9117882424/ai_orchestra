@@ -1,5 +1,7 @@
 # G2.1 Repository Registry
 
+**Русский** · [English](G2_REPOSITORY_REGISTRY.en.md) · [Реестр](INDEX.ru.md)
+
 ## Назначение
 
 Repository Registry — первый инкремент G2. Он хранит идентичность и политику

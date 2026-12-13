@@ -1,5 +1,7 @@
 # G1 Reproducible Dependencies — implementation plan
 
+[Русский](G1_REPRODUCIBLE_DEPENDENCIES_PLAN.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Goal
 
 Make the Python dependency closure used by Control Plane builds explicit, reviewable and fail-closed. A successful build must not silently resolve a different transitive dependency set on another day.

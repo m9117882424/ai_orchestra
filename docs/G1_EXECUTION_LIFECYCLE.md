@@ -1,5 +1,7 @@
 # G1 Durable Execution Lifecycle
 
+[Русский](G1_EXECUTION_LIFECYCLE.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Scope
 
 This document describes the G1 PostgreSQL lifecycle for the optional OpenCode backend and its dedicated `execution-worker`. Temporal remains an isolated durability PoC. The subscription backend has its own [worker protocol](CODEX_SUBSCRIPTION_LANE.md). The [environment matrix](PROJECT_STATUS.md) records which services and routes are active.

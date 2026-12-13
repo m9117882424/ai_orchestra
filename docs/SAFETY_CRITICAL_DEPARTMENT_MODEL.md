@@ -1,5 +1,7 @@
 # AI Orchestra — Safety-Critical Department Operating Model
 
+[Русский](SAFETY_CRITICAL_DEPARTMENT_MODEL.ru.md) · **English** · [Documentation index](INDEX.en.md)
+
 ## Purpose
 
 This profile defines how AI Orchestra must operate when a project belongs to a safety-critical or highly regulated domain such as civil aviation, nuclear power, spaceflight, rail, medical devices, or comparable critical infrastructure.

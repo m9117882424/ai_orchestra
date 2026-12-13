@@ -1,5 +1,7 @@
 # Codex subscription container confinement (Issue #49)
 
+[Русский](README.ru.md) · **English** · [Documentation index](../../../docs/INDEX.en.md)
+
 These security profiles are required for an **opt-in production** subscriber. Do
 not use `apparmor=unconfined` or `seccomp=unconfined`.
 

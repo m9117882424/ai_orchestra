@@ -1,4 +1,4 @@
-"""Start the loopback-only pilot with python3 -m pilot.web. No provider connections."""
+"""Start the loopback-only pilot with python3 -m pilot.web. Telegram is optional."""
 import argparse
 import json
 import os
@@ -14,6 +14,7 @@ from uuid import UUID
 
 from demo.check import DATA, MANIFEST_SHA256, read_verified
 from .console import Console, SESSION_TIME
+from .telegram import Telegram
 
 ASSETS = Path(__file__).parent / "assets"
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
@@ -24,12 +25,17 @@ MAX_BODY = 8192
 class LocalServer(ThreadingHTTPServer):
     def __init__(self, db, port=0):
         self.console = Console(db)
+        self.telegram = Telegram(self.console)
         self.logins = deque()
         self.lock = threading.Lock()
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.origin = f"http://{self.host}"
         self.cookie_name = f"orchestra_{self.server_port}"
+
+    def server_close(self):
+        self.telegram.close()
+        super().server_close()
 
     def permit_attempt(self):
         with self.lock:
@@ -107,6 +113,8 @@ class Handler(BaseHTTPRequestHandler):
                       "Insufficient demo slots. No fallback": "slots"}.get(reason, "denied")
             return self.respond(403, {"error": reason})
         except (ValueError, TypeError, RecursionError) as exc:
+            if str(exc) in ("telegram", "webhook", "bot_busy", "brief", "stale"):
+                return self.respond(409 if str(exc) == "stale" else 400, {"error": str(exc)})
             if str(exc) == "Report integrity check failed":
                 return self.respond(409, {"error": "integrity"})
             if str(exc) == "Request ID already used for different inputs":
@@ -126,9 +134,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/dashboard":
             result = self.server.console.dashboard(token)
             manifest = read_verified(DATA / "manifest.json", MANIFEST_SHA256)
+            result["telegram"] = self.server.telegram.status(token)
             result["dataset"] = MANIFEST_SHA256
             result["examples"] = [i["sha"] for i in manifest["examples"]]
             return self.respond(200, result)
+        if self.path.startswith("/api/dialogue/"):
+            task = str(UUID(self.path.removeprefix("/api/dialogue/")))
+            return self.respond(200, self.server.console.conversation(token, task))
         if self.path.startswith("/api/reports/"):
             tail = self.path.removeprefix("/api/reports/")
             task_id = str(UUID(tail.removesuffix(".md")))
@@ -152,7 +164,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/logout":
             cb.logout(token)
             return self.respond(200, {}, session="")
-        routes = {"/api/people": cb.manage, "/api/teams": cb.department, "/api/limits": cb.limits,
+        tg = self.server.telegram
+        routes = {"/api/dialogue": cb.respond, "/api/telegram/connect": tg.connect,
+                  "/api/telegram/disconnect": tg.disconnect, "/api/telegram/code": tg.code,
+                  "/api/telegram/confirm": tg.confirm, "/api/telegram/unlink": tg.unlink,
+                  "/api/people": cb.manage, "/api/teams": cb.department, "/api/limits": cb.limits,
                   "/api/policies": cb.set_policy, "/api/subscription": cb.simulate_subscription,
                   "/api/tasks": cb.submit}
         if self.path not in routes:

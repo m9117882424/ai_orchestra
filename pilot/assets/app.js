@@ -9,6 +9,7 @@ let authMode = setup ? 'setup' : 'login';
 const t = (ru, en) => lang === 'ru' ? ru : en;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const icons = {
+ talk:'M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2z M7 9h10 M7 13h6',
  check:'M20 6L9 17l-5-5', blocked:'M5 5l14 14M5 19L19 5',
  verify:'M12 2l9 4v6c0 5-6 9-9 10-3-1-9-5-9-10V6z M8 12l3 3 5-6',
  history:'M3 12a9 9 0 1 0 3-7L3 8 M3 3v5h5 M12 7v5l3 2',
@@ -43,6 +44,11 @@ function notify(msg) {
 }
 function errorText(key) {
  return ({
+  telegram:t('Не удалось подключиться. Проверьте токен и доступ к Telegram.','Connection failed. Check the token and Telegram access.'),
+  webhook:t('У бота уже есть webhook. Создайте отдельного бота.','A webhook is already active. Use a separate bot.'),
+  bot_busy:t('Бот уже подключён. Сначала отключите его.','Bot already connected. Disconnect it first.'),
+  brief:t('Проверьте текст. Допускается до 1200 знаков, без ключей и токенов.','Use up to 1,200 characters in total. Do not include keys or tokens.'),
+  stale:t('Диалог изменился. Скопируйте черновик и обновите задание.','The chat changed. Copy your draft and refresh the task.'),
   denied:t('Проверьте права, код активации или данные входа.','Check permissions, activation code or login.'),
   slots:t('Недостаточно доступных этапов. Маршрут не изменён.','Insufficient slots. Route unchanged.'),
   budget:t('Не хватает тестового бюджета API.','Insufficient simulated API budget.'),
@@ -63,7 +69,7 @@ async function api(path, body) {
  });
  const data=await res.json();
  if (!res.ok) {
-  if(res.status===401){state=null;current=null;modal.close();authMode='login';render()}
+  if(res.status===401){state=null;current=null;thread=null;chatRequest++;modal.close();authMode='login';render()}
   throw new Error(data.error);
  }
  return data;
@@ -95,6 +101,7 @@ function views() {
  const v={};
  if(state.policy)v.check=['verify',t('Проверка SHA','Check a SHA'),t('Готовность релиза','Release readiness'),t('Сопоставьте коммит с обязательными проверками. Решение о выпуске остаётся за человеком.','Match the commit to its required checks. A human decides whether to release.')];
  if(r!=='admin')v.history=['history',t('Отчёты','Reports'),t('История проверок','Check history'),t('Доступные вам отчёты и решения по коммитам.','Reports and decisions you can access.')];
+ if(r!=='admin')v.talk=['talk',t('Диалоги','Chats'),t('Диалоги по заданиям','Task conversations'),t('Уточняйте условия в кабинете или личном чате с Telegram-ботом.','Discuss instructions here or in a private Telegram chat.')];
  if(state.members)v.people=['people',t('Команда','Team'),t('Команда и доступ','Team and access'),t('Управляйте подразделениями и ролями. Коды активации действуют 15 минут.','Manage departments and roles. Activation codes expire in 15 minutes.')];
  if(state.policy)v.plug=['plug',t('Подключения','Connections'),t('Подключения и лимиты','Connections and limits'),t('Тестовые маршруты без подключения к провайдерам. Реальные данные и ключи не нужны.','Simulated routes. No provider connections, real data or keys required.')];
  return v;
@@ -104,14 +111,15 @@ function render() {
  if(!state){app.innerHTML=auth();return}
  const v=views(), user=state.me;
  if(!v[page])page=Object.keys(v)[0];
+ if(page==='talk')requestAnimationFrame(scrollChat);
  const [, ,title,desc]=v[page];
- const content={check:checkView,history:historyView,people:peopleView,plug:settingsView}[page]();
+ const content={check:checkView,history:historyView,talk:chatView,people:peopleView,plug:settingsView}[page]();
  app.innerHTML=`<div class="wrap"><aside>${brand}
  <div class="tenant"><small class="eyebrow">${t('Компания','Company')}</small><b>${esc(user.company)}</b></div>
  <nav class="nav">${Object.entries(v).map(([k,[ico,label]])=>`<button class="${page===k?'active':''}" data-page="${k}">${icon(ico)}${label}</button>`).join('')}</nav>
  <div class="sidebottom"><div class="profile"><div class="avatar">${esc(user.name[0].toUpperCase())}</div><div><b>${esc(user.name)}</b><small>${role(user.role)}</small></div></div>
  <button class="logout" data-logout aria-label="${t('Выйти','Sign out')}">${icon('logout')}<span>${t('Выйти','Sign out')}</span></button></div></aside>
- <main><div class="top split"><div class="row small"><i class="dot"></i>${t('Локальный пилот · без вызовов API','Local pilot · no API calls')}</div>${languages()}</div>
+ <main><div class="top split"><div class="row small"><i class="dot"></i>${t('Локальный пилот · без вызовов моделей','Local pilot · no model calls')}</div>${languages()}</div>
  <div class="content"><div class="heading"><h1>${title}</h1><p>${desc}</p></div>${content}</div></main></div>`;
 }
 const options=(base)=>opt('',base)+opt('subscription',route('subscription'))+(state.policy.api_allowed?opt('api',route('api')):'');
@@ -155,7 +163,7 @@ function resultView(){
  }).join('')}
  <details><summary>${t('Маршруты и хеш отчёта','Routes and report digest')}</summary>
  ${Object.entries(plan).map(([k,v])=>`<p>${stage(k)} · ${route(v)}</p>`).join('')}${code(sha256)}</details>
- <div class="actions"><a class="btn" href="/api/reports/${esc(id)}.md" download>${icon('download')} Markdown</a>
+ <div class="actions"><button data-chat="${esc(id)}" class="primary">${icon('talk')}${t('Обсудить задание','Discuss task')}</button><a class="btn" href="/api/reports/${esc(id)}.md" download>${icon('download')} Markdown</a>
  <button data-copy>${icon('copy')}${t('Копировать','Copy report')}</button></div>`;
 }
 
@@ -211,6 +219,105 @@ function settingsView(){
  <div class="list">${state.activity.map(a=>`<div class="listitem"><b>${esc(a.actor)}</b> · ${esc(a.action)} ${esc(a.subject)}<small>${esc(a.created)} UTC</small></div>`).join('')}</div></section>
  </div></div>`;
 }
+let thread=null, chatRequest=0;
+function telegramSettings(){
+ const tg=state.telegram, owner=state.me.role==='owner';
+ const heading=`<div class="split"><h2>Telegram</h2>${tag(tg.online?'@'+esc(tg.username):t('Отключён','Offline'),tg.online?'ok':'')}</div>`;
+ const warning=tg.problem?`<p role="alert">${t('Ошибка связи. Проверьте токен и убедитесь, что бот используется только здесь. Чтобы получить пропущенную карточку, отправьте /tasks.','Connection error. Check the token and make sure the bot is dedicated to this workspace. Use /tasks to recover a missed card.')}</p>`:'';
+ const privacy=`<small>${t('После привязки Telegram будет получать SHA и текст диалогов. Используйте только вымышленные данные. После перезапуска подключитесь заново.','After pairing, Telegram receives commit hashes and chat content. Use synthetic data only. Reconnect after a restart.')}</small>`;
+ const connection=tg.online?`${warning}
+ ${tg.linked?`<button data-unlink>${t('Отвязать мой чат','Unlink my chat')}</button>`:`<button data-pair>${t('Привязать личный чат','Pair private chat')}</button>`}
+ ${owner?`<button class="danger" data-stopbot>${t('Отключить бота компании','Disconnect company bot')}</button>`:''}`:
+ owner?`<form id="bot" class="stack" autocomplete="off">
+ <p>${t('Подключите отдельного бота из @BotFather. Токен хранится только в памяти до отключения или остановки кабинета.','Use a dedicated bot from @BotFather. Its token stays in memory until disconnection or shutdown.')}</p>
+ ${input('secret',t('Токен бота','Bot token'),'','type="password" maxlength="116" autocomplete="off" spellcheck="false" placeholder="••••••••••••••••••"')}
+ ${btn(t('Подключить к Telegram','Connect to Telegram'))}</form>`:
+ `<p>${t('Бота подключает владелец компании. Диалог в кабинете уже доступен.','The company owner connects a bot. You can already chat here.')}</p>`;
+ return `<section class="card stack telegram">${heading}${privacy}${connection}</section>`;
+}
+function pairDialog(value){
+ modal.innerHTML=`<form id="pair" class="stack" autocomplete="off">
+ <h2>${t('Привязать Telegram','Pair Telegram')}</h2>
+ <p>${t('Отправьте эту команду в личный чат с','Send this command in a private chat with')} <b>@${esc(value.username)}</b>.</p>
+ ${code(value.command)}
+ <button type="button" data-paircopy>${icon('copy')}${t('Скопировать команду','Copy command')}</button>
+ <small>${t('Команда и код действуют 10 минут. Не пересылайте их.','Command and code expire in 10 minutes. Keep both private.')}</small>
+ ${input('pin',t('Код из ответа бота','Code from the bot'),'','autocomplete="one-time-code" maxlength="12" minlength="12"')}
+ <div class="split"><button type="button" data-close>${t('Отмена','Cancel')}</button>${btn(t('Подтвердить','Confirm'))}</div></form>`;
+ modal.showModal();
+}
+const eventName=kind=>({
+ prompt:t('Уточнение','Question'),ask:t('Вопрос ревьюера','Reviewer question'),
+ append:t('Условия','Instructions'),replace:t('Новые условия','Revised instructions'),
+ approve:t('Согласовано','Accepted'),return:t('На доработке','Changes requested')
+})[kind];
+function chatView(){
+ const list=state.tasks.map(r=>`<button class="thread-row ${thread?.task===r.id?'selected':''}" data-chat="${r.id}">
+ <span class="split"><b class="mono">#${r.id.slice(0,8)}</b>${tag(r.ready?'READY':'BLOCKED',r.ready?'ok':'bad')}</span>
+ <small>${esc(r.author)}${r.reviewer?' → '+esc(r.reviewer):''} · ${r.sha.slice(0,10)}</small></button>`).join('');
+ const empty=`<div class="empty"><div class="square">${icon('talk')}</div><h2>${t('Первый вопрос появится после проверки','Check a SHA to start')}</h2><p>${t('Здесь можно уточнить условия и согласовать их с ревьюером.','Discuss instructions here and agree on a revision with your reviewer.')}</p>
+ ${state.policy?`<button data-page="check">${t('Проверить SHA','Check a SHA')}</button>`:''}</div>`;
+ return `<div class="board chat"><div class="stack rail"><section class="card stack"><div class="split"><h2>${t('Задания','Tasks')}</h2><button class="link" data-chatrefresh>${t('Обновить','Refresh')}</button></div>
+ <div class="thread-list">${list||`<p>${t('Заданий пока нет','No tasks yet')}</p>`}</div></section>
+ ${telegramSettings()}</div><section class="card stack conversation">${thread?conversation():empty}</section></div>`;
+}
+function conversation(){
+ const c=thread, pending=['append','replace'].includes(c.kind);
+ const prompt=c.ready?t('Что учесть при проверке?','What should the check cover?'):t('Доказательства не подтверждены. Что уточнить в задании?','Evidence is missing or mismatched. What should change in the task?');
+ const ask=c.expired?t('Срок согласования истёк. Обновите задание.','The approval window expired. Revise the task.'):
+ c.can_decide?t('Согласовать эту редакцию задания?','Accept this revision of the task?'):
+ pending?t('Ждём решения','Awaiting decision')+' · '+esc(c.approver):
+ c.kind==='approve'?t('Редакция согласована. Новые правки потребуют повторного решения.','Revision accepted. New edits need a new decision.'):
+ c.kind==='return'?t('Задание возвращено. Что изменить?','Changes requested. What should change?'):'';
+ let prior='';
+ const history=c.history.map(e=>{
+  let body=e.kind==='prompt'?prompt:e.body||eventName(e.kind);
+  if(e.kind==='append'&&prior&&e.body.startsWith(prior+'\n'))body=e.body.slice(prior.length+1);
+  if(e.kind==='append'||e.kind==='replace')prior=e.body;
+  return `<div class="bubble ${e.actor===state.me.name?'mine':''}"><small><b>${esc(e.actor||'AI Orchestra')}</b> · ${eventName(e.kind)}${e.revision?' · v'+e.revision:''} · ${new Date(e.created*1000).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small><div>${esc(body)}</div></div>`;
+ }).join('');
+ const form=c.can_edit||c.can_ask?`<form id="reply" class="stack" data-task="${c.task}" data-seq="${c.seq}">
+ <textarea name="text" rows="2" required maxlength="1200" aria-label="${t('Сообщение','Message')}" placeholder="${c.can_edit?t('Что добавить к заданию?','What should change?'):t('Задайте вопрос автору…','Ask the author…')}"></textarea>
+ <div class="split flex">${c.can_edit&&c.brief?checked('replace',t('Заменить условия','Replace instructions'),false):`<small>${t('До 1200 знаков','Up to 1,200 characters')}</small>`}${btn(t('Отправить','Send')+icon('arrow'))}</div></form>`:'';
+ return `<div class="split flex"><h2>${t('Задание','Task')} #${c.task.slice(0,8)}</h2>${tag('v'+c.revision+' · '+(c.ready?'READY FOR HUMAN REVIEW':'BLOCKED'),c.ready?'ok':'bad')}</div>
+ <div class="split flex"><code>${esc(c.sha)}</code><button class="link" data-see="${c.task}">${t('К отчёту','View report')}</button></div>
+ ${c.brief?`<details><summary>${t('Текущие условия','Current instructions')} · v${c.revision}</summary><div class="brief">${esc(c.brief)}</div></details>`:''}
+ <div class="chat-log" role="log">${history}${ask?`<div class="bubble"><small><b>AI Orchestra</b></small><div>${ask}</div></div>`:''}</div>
+ ${c.can_decide?`<div class="actions"><button class="primary" data-vote="approve">${icon('check')}${t('Согласовать','Accept')}</button><button data-vote="return">${t('На доработку','Request changes')}</button></div>`:''}
+ ${form}<small>${t('Решение относится к тексту задания. SHA, отчёт и выпуск не меняются.','Decisions apply to instructions only. The SHA, report and release stay unchanged.')}</small>`;
+}
+function scrollChat(){
+ const log=$('.chat-log'); if(log)log.scrollTop=log.scrollHeight;
+}
+async function openChat(id){
+ const order=++chatRequest;
+ const dashboard=await api('dashboard');
+ const task=id||dashboard.tasks[0]?.id;
+ const data=task?await api('dialogue/'+task):null;
+ if(order!==chatRequest||!state)return;
+ state=dashboard;thread=data;current=null;page='talk';render();scrollChat();
+}
+async function vote(action){
+ const c=thread;
+ await api('dialogue',{task:c.task,seq:c.seq,action});
+ await openChat(c.task);
+}
+let polling=false;
+setInterval(async()=>{
+ if(polling||page!=='talk'||!state||!thread||document.hidden||modal.open)return;
+ const old=thread;
+ polling=true;
+ try{
+  const latest=await api('dialogue/'+old.task);
+  if(page==='talk'&&thread===old&&state&&(latest.seq!==old.seq||latest.expired!==old.expired)){
+   const draft=$('#reply textarea')?.value;
+   if(draft){notify(errorText('stale'));return}
+   thread=latest;$('.conversation').innerHTML=conversation();scrollChat();
+  }
+ }catch(e){if(page==='talk'&&state&&thread===old){thread=null;render();error(e)}}
+ finally{polling=false}
+},4000);
+
 function editMember(i) {
  const u=state.members[i], choices=['employee','lead','reviewer'];
  if(state.me.role==='owner')choices.push('admin');
@@ -250,6 +357,11 @@ function error(e){
   err.textContent=msg;
  }else notify(msg);
 }
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('#reply textarea')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){
+  e.preventDefault();e.target.form.requestSubmit();
+ }
+});
 document.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=e.target, data=Object.fromEntries(new FormData(f)), button=f.querySelector('[type=submit]');
@@ -260,6 +372,15 @@ document.addEventListener('submit',async e=>{
    if(authMode==='setup')data.code=setup;
    await api(authMode==='login'?'login':'enroll',data);
    setup=null;current=null;page='check';authMode='login';
+  }else if(f.id==='bot'){
+   f.reset();
+   await api('telegram/connect',data);await refresh();return;
+  }else if(f.id==='pair'){
+   await api('telegram/confirm',data);modal.close();await refresh();return;
+  }else if(f.id==='reply'){
+   const action=thread.can_ask?'ask':data.replace?'replace':'append';
+   await api('dialogue',{task:f.dataset.task,seq:Number(f.dataset.seq),action,text:data.text});
+   await openChat(f.dataset.task);return;
   }else if(f.id==='check'){
    const stages={};
    for(const k of ['architect','qa','reviewer'])if(data[k])stages[k]=data[k];
@@ -297,8 +418,20 @@ document.addEventListener('click',async e=>{
   if('close' in d){modal.close();return}
   if(d.lang){lang=d.lang;localStorage.setItem('ao-lang',lang);render();return}
   if(d.auth){authMode=d.auth;render();return}
-  if('logout' in d){await api('logout',{});state=null;current=null;authMode='login';render();return}
-  if(d.page){page=d.page;current=null;await refresh();return}
+  if('logout' in d){await api('logout',{});state=null;current=null;thread=null;chatRequest++;authMode='login';render();return}
+  if(d.page==='talk'){await openChat();return}
+  if(d.chat){await openChat(d.chat);return}
+  if('chatrefresh' in d){await openChat(thread?.task);return}
+  if('paircopy' in d){await navigator.clipboard.writeText(modal.querySelector('code').textContent);b.textContent=t('Скопировано','Copied');return}
+  if('pair' in d){pairDialog(await api('telegram/code',{lang}));return}
+  if('unlink' in d){await api('telegram/unlink',{});await refresh();return}
+  if('stopbot' in d){
+   if(confirm(t('Отключить бота и отвязать все чаты компании?','Disconnect bot and unlink every chat in this company?'))){await api('telegram/disconnect',{});await refresh()}
+   return;
+  }
+  if(d.vote){await vote(d.vote);return}
+  if(d.see){page='history';await openReport(d.see);return}
+  if(d.page){chatRequest++;thread=null;page=d.page;current=null;await refresh();return}
   if('sha' in d){
    const field=$('#check [name=sha]');field.value=state.examples[d.sha];field.dispatchEvent(new Event('input',{bubbles:true}));return;
   }

@@ -6,6 +6,7 @@ import time
 from contextlib import contextmanager
 
 from demo.check import READY
+from . import dialogue, telegram
 from .teams import (
     ADMIN, API, CREATORS, EMPLOYEE, LEAD, MAX_TASKS, OWNER, REVIEWER, SUBSCRIPTION,
     Teams, fingerprint, label, provision, report_valid, require,
@@ -77,7 +78,7 @@ class Console(Teams):
     def __init__(self, path):
         super().__init__(path)
         with self.transaction() as db:
-            db.executescript(SCHEMA)
+            db.executescript(SCHEMA + dialogue.SCHEMA + telegram.SCHEMA)
 
     def setup_code(self, force=False):
         """Local operator only. The network interface cannot issue setup codes."""
@@ -183,6 +184,7 @@ class Console(Teams):
                     db.execute("UPDATE members SET active=0 WHERE token_hash=?", (member,))
                 else:
                     raise ValueError("action")
+                db.execute("DELETE FROM tg_links WHERE member=?", (member,))
                 db.execute("DELETE FROM sessions WHERE member=?", (member,))
                 db.execute("DELETE FROM codes WHERE member=?", (member,))
             subject = f"{name} / {role} / {team}" if action in ("add", "edit") else name
@@ -213,6 +215,18 @@ class Console(Teams):
             if changed.rowcount != 1:
                 raise PermissionError("budget")
         return plan
+
+    def conversation(self, token, task):
+        with self.authenticated(token) as (db, user):
+            result = dialogue.thread(db, user, task)
+            rows = db.execute("SELECT seq,revision,actor,kind,body,created FROM dialogue WHERE task=? "
+                              "ORDER BY seq DESC LIMIT 40", (task,))
+            result["history"] = [dict(row) for row in rows][::-1]
+            return result
+
+    def respond(self, token, task, seq, action, text=""):
+        with self.authenticated(token) as (db, user):
+            dialogue.change(db, user, task, seq, action, text)
 
     def dashboard(self, token):
         with self.authenticated(token) as (db, user):

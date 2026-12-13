@@ -136,3 +136,21 @@ dialog h2{margin-bottom:15px}
 
 #notice{pointer-events:none}
 section.card+section.card{margin-top:18px}
+
+.chat{grid-template-columns:minmax(288px,.78fr) minmax(375px,1.65fr)}
+.chat .rail>.card{margin:0}
+.thread-list,.chat-log{display:grid;gap:10px;max-height:355px;overflow:auto;align-content:start;padding:2px}
+.thread-list{max-height:213px}
+.brief{white-space:pre-wrap;background:#f5f7fb;border-radius:10px;padding:12px}
+.thread-row{display:grid;width:100%;text-align:left;justify-content:stretch;gap:4px}
+.thread-row.selected{background:#f6f5ff;border-color:var(--violet)}
+.thread-row small,.telegram,.conversation{overflow-wrap:anywhere}
+.chat-log{padding:16px;background:#f5f7fb;border-radius:13px;min-height:205px;max-height:420px;gap:15px}
+.bubble{background:white;justify-self:start;max-width:88%;border:1px solid var(--line);padding:12px 16px;border-radius:13px 13px 13px 3px;white-space:pre-wrap;min-width:0}
+.bubble.mine{background:#eae7ff;border-color:#dedaff;justify-self:end;border-radius:13px 13px 3px 13px}
+.bubble small{display:block;margin-bottom:4px;font-size:12px}
+.bubble b{color:var(--violet)}
+#reply{gap:10px}
+textarea{font:inherit;resize:vertical;width:100%;border:1px solid #cdd5e3;border-radius:11px;padding:13px;color:var(--ink);min-height:84px}
+.telegram .tag{max-width:70%}
+@media(max-width:760px){.chat{grid-template-columns:minmax(0,1fr)}.conversation{grid-row:1}.bubble{max-width:96%;padding:10px 12px}.chat-log{padding:10px;max-height:340px}.chat .stack{gap:12px}}

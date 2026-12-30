@@ -1,0 +1,8 @@
+when:
+  - event: [manual, pull_request, push]
+steps:
+  - name: documentation
+    image: bash
+    commands:
+      - python3 -B docs/05-development/check_docs.py
+      - git diff --check HEAD^ HEAD

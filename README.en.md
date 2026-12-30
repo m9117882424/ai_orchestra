@@ -25,3 +25,5 @@ You need the extracted example and Python 3.12. The demo runs offline without ke
 The local example is available now. Hosted access and distribution terms are pending review.
 
 Use Woodpecker exclusively for CI. Keep GitHub Actions disabled for pilot submissions.
+
+[Documentation overview](docs/README.en.md)

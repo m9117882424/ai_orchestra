@@ -64,3 +64,20 @@
 - [AI Orchestra — Independent Design Review 2026-09-04](INDEPENDENT_DESIGN_REVIEW_2026-09-04.md)
 - [Чекап G0–G3 перед G4 — 17.09.2026](PRE_G4_CHECKUP_2026-09-17.md)
 - [Состояние AI Orchestra и версии](PROJECT_STATUS.md)
+
+
+## Разделы документации
+
+| RU | EN |
+| --- | --- |
+| [Обзор](README.md) | [Overview](README.en.md) |
+| [Правила работы](01-business/README.md) | [Business rules](01-business/README.en.md) |
+| [Архитектура и данные](02-architecture/README.md) | [Architecture and data](02-architecture/README.en.md) |
+| [API и интеграции](03-api/README.md) | [Interfaces](03-api/README.en.md) |
+| [Эксплуатация и восстановление](04-operations/README.md) | [Operations and recovery](04-operations/README.en.md) |
+| [Разработка и тестирование](05-development/README.md) | [Development and tests](05-development/README.en.md) |
+| [Руководства пользователей](06-user-guides/README.md) | [User guide](06-user-guides/README.en.md) |
+| [Безопасность и лицензии](07-security/README.md) | [Security and licensing](07-security/README.en.md) |
+| [Выпуски и состав поставки](08-releases/README.md) | [Release evidence](08-releases/README.en.md) |
+| [Планы развития](09-roadmap/README.md) | [Roadmap](09-roadmap/README.en.md) |
+| [Архив и протоколы проверок](10-archive/README.md) | [Audit history](10-archive/README.en.md) |

@@ -16,3 +16,7 @@
 - [docs/G1_SCHEMA_MIGRATION_RUNBOOK.ru.md](../G1_SCHEMA_MIGRATION_RUNBOOK.ru.md)
 - [docs/REPO_MANAGER_SSH_DEPLOY_KEY.en.md](../REPO_MANAGER_SSH_DEPLOY_KEY.en.md)
 - [docs/REPO_MANAGER_SSH_DEPLOY_KEY.md](../REPO_MANAGER_SSH_DEPLOY_KEY.md)
+
+<!-- tsm:facts:start -->
+В демонстрации проверяется контрольная сумма `manifest.json`. Код 0 означает готовность к ревью, код 1 — блокировку кандидата.
+<!-- tsm:facts:end -->

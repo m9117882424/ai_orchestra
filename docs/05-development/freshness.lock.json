@@ -1,0 +1,28 @@
+{
+  "api": {
+    "files": {
+      "control_plane/app/main.py": "ceb6bc5378a16057f347c274f4aaff47e962ce20dd934aa58a5c5bc444eb2185",
+      "control_plane/app/schemas.py": "0d6783adc2819dc3f33d77c28873f0ccb80ee5f4d8ad3f155ecbe6e999940e0e",
+      "demo/check.py": "3a5b68d2336e5d52cf3288cf9d2196110cd3dd9641ad3518686e42658b5a9066",
+      "docs/03-api/README.md": "edb1763dc7a9f733bcaa81a4d0944747f90ebded5850ba53e5c3ee2aceafad9f"
+    },
+    "reason": "Исходная сверка по control_plane/app/main.py. Контрольная панель предоставляет `GET /health` и `GET /api/summary`. Демонстрационная проверка выполняется отдельно."
+  },
+  "guides": {
+    "files": {
+      "demo/check.py": "3a5b68d2336e5d52cf3288cf9d2196110cd3dd9641ad3518686e42658b5a9066",
+      "docs/06-user-guides/README.md": "5340527fdd91a0bcad3157c6bdf27a155b10c850e99ebe471d76c3a0c0befcf0",
+      "docs/pilot/quickstart.ru.md": "25bf59e9e0d6360f86272523e999b7f055733859317e81218e082d71115c5d42"
+    },
+    "reason": "Исходная сверка по demo/check.py. Укажите полный SHA примера. Результат `READY FOR HUMAN REVIEW` передайте на ревью. При `BLOCKED` проверьте причину отказа."
+  },
+  "ops": {
+    "files": {
+      "demo/check.py": "3a5b68d2336e5d52cf3288cf9d2196110cd3dd9641ad3518686e42658b5a9066",
+      "docs/04-operations/README.md": "3f093b72ed8fd2f444400570308f26f0f06520e00a8975c7f825870104fcf540",
+      "docs/G1_BACKUP_DR_RUNBOOK.ru.md": "3e7178bc40195a0b112fceb47a72819f75072dae1fbddf1af71ce2fbcb1703d1",
+      "docs/G1_SCHEMA_MIGRATION_RUNBOOK.md": "bb8e80987b817a2f9d47d25c03a76d7f3dfb26bb2b40dc1204c542604abf73f5"
+    },
+    "reason": "Исходная сверка по demo/check.py. В демонстрации проверяется контрольная сумма `manifest.json`. Код 0 означает готовность к ревью, код 1 — блокировку кандидата."
+  }
+}

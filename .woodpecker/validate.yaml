@@ -12,6 +12,12 @@ when:
       exclude: [pilot/release-evidence-v1]
 
 steps:
+  - name: documentation
+    image: python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
+    commands:
+      - python3 -B docs/05-development/check_docs.py --checkout
+      - python3 -B docs/05-development/freshness.py
+      - python3 -B docs/05-development/test_freshness.py -v
   - name: config
     image: python:3.12-slim
     commands:

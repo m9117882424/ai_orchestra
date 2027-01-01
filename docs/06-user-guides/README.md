@@ -25,3 +25,7 @@
 - [docs/pilot/telegram.ru.md](../pilot/telegram.ru.md)
 - [docs/pilot/workspace.en.md](../pilot/workspace.en.md)
 - [docs/pilot/workspace.ru.md](../pilot/workspace.ru.md)
+
+<!-- tsm:facts:start -->
+Укажите полный SHA примера. Результат `READY FOR HUMAN REVIEW` передайте на ревью. При `BLOCKED` проверьте причину отказа.
+<!-- tsm:facts:end -->

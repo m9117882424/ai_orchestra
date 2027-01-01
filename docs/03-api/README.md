@@ -7,3 +7,7 @@
 ## Проверить по исходникам
 
 - [demo/check.py](../../demo/check.py)
+
+<!-- tsm:facts:start -->
+Контрольная панель предоставляет `GET /health` и `GET /api/summary`. Демонстрационная проверка выполняется отдельно.
+<!-- tsm:facts:end -->

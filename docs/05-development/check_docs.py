@@ -9,7 +9,15 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path.cwd().resolve()
 SECTIONS = '01-business 02-architecture 03-api 04-operations 05-development 06-user-guides 07-security 08-releases 09-roadmap 10-archive'.split()
-files = set(subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')) - {''}
+if '--checkout' in sys.argv:
+    # Only for a clean CI checkout, including slim containers without Git.
+    files = set()
+    for base, subdirs, names in os.walk('.'):
+        subdirs[:] = [s for s in subdirs if s not in {'.git', '__pycache__', '.venv', 'node_modules'}]
+        for name in names:
+            files.add((Path(base) / name).as_posix())
+else:
+    files = set(subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')) - {''}
 dirs = {str(p) for f in files for p in Path(f).parents}
 docs = {n for n in files if n.lower().endswith('.md')}
 errors = []

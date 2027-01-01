@@ -5,4 +5,6 @@ steps:
     image: bash
     commands:
       - python3 -B docs/05-development/check_docs.py
-      - git diff --check HEAD^ HEAD
+      - python3 -B docs/05-development/freshness.py
+      - python3 -B docs/05-development/test_freshness.py -v
+      - 'if git rev-parse --verify -q HEAD^ >/dev/null; then git diff --check HEAD^ HEAD; else git diff --check --cached HEAD; fi'
